@@ -1,23 +1,22 @@
-def get_events(actor1: str, actor2: str):
-    """
-    Temporary mock tool.
+from src.memory.graph_interface import GraphMemoryInterface
 
-    Later, this function will connect to the temporal graph
-    and return real events between actor1 and actor2.
+
+def get_events(
+    graph_interface: GraphMemoryInterface,
+    actor1: str,
+    actor2: str,
+    start_date: str,
+    end_date: str,
+):
     """
-    return [
-        {
-            "actor1": actor1,
-            "actor2": actor2,
-            "date": "2023-06-01",
-            "event": "Example diplomatic event",
-            "goldstein_scale": 3.5,
-        },
-        {
-            "actor1": actor1,
-            "actor2": actor2,
-            "date": "2023-05-20",
-            "event": "Example conflict event",
-            "goldstein_scale": -2.0,
-        },
-    ]
+    Retrieve real events from the temporal graph through the shared interface.
+    """
+
+    results = graph_interface.get_events(
+        actor1=actor1,
+        actor2=actor2,
+        start_date=start_date,
+        end_date=end_date,
+    )
+
+    return results
