@@ -1,6 +1,7 @@
 from typing import Any, Optional
 
 from src.memory.event_node_memory import EventNodeTemporalGraphMemory
+from src.memory.actor_edge_adapter import ActorEdgeAdapter
 
 
 class GraphMemoryInterface:
@@ -15,6 +16,11 @@ class GraphMemoryInterface:
     @classmethod
     def from_event_node_snapshot(cls, path: str):
         memory = EventNodeTemporalGraphMemory.load(path)
+        return cls(memory)
+
+    @classmethod
+    def from_actor_edge_snapshot(cls, path: str):
+        memory = ActorEdgeAdapter.load(path)
         return cls(memory)
 
     def get_events(

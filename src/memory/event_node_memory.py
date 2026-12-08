@@ -181,13 +181,21 @@ class EventNodeTemporalGraphMemory:
         events=self.get_events_in_window(actor1,actor2,start_date,end_date,bidirectional)
         vals=pd.to_numeric(events.get('goldstein_scale',pd.Series(dtype=float)),errors='coerce').dropna()
         tones=pd.to_numeric(events.get('avg_tone',pd.Series(dtype=float)),errors='coerce').dropna()
-        return {'actor1':country_code(actor1),'actor2':country_code(actor2),
-                'start_date':day_iso(start_date),'end_date':day_iso(end_date),
-                'event_count':len(events),
-                'mean_goldstein':float(vals.mean()) if len(vals) else None,
-                'goldstein_volatility_std':float(vals.std(ddof=0)) if len(vals) else None,
-                'mean_avg_tone':float(tones.mean()) if len(tones) else None,
-                'quad_class_counts':{str(int(k)):int(v) for k,v in events['quad_class'].value_counts().items()} if 'quad_class' in events else {}}
+        return {
+            'actor1': country_code(actor1),
+            'actor2': country_code(actor2),
+            'start_date': day_iso(start_date),
+            'end_date': day_iso(end_date),
+            'event_count': len(events),
+            'mean_goldstein': float(vals.mean()) if len(vals) else None,
+            'goldstein_variance': float(vals.var(ddof=0)) if len(vals) else None,
+            'goldstein_volatility_std': float(vals.std(ddof=0)) if len(vals) else None,
+            'mean_avg_tone': float(tones.mean()) if len(tones) else None,
+            'quad_class_counts': {
+                str(int(k)): int(v)
+                for k, v in events['quad_class'].value_counts().items()
+            } if 'quad_class' in events else {}
+        }
 
     def summary(self):
         types=Counter(d.get('node_type') for _,d in self.graph.nodes(data=True))

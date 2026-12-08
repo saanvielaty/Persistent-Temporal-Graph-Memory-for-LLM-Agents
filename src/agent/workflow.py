@@ -1,23 +1,98 @@
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import StateGraph, START
+from langgraph.prebuilt import ToolNode, tools_condition
+from langchain_core.messages import SystemMessage
 
 from src.agent.state import AgentState
+from src.memory.graph_interface import GraphMemoryInterface
+from src.tools.event_retrieval import create_event_retrieval_tool
+from src.tools.metrics import create_metrics_tool
+from src.tools.comparison import create_comparison_tool
+from src.tools.aggregation import create_aggregation_tool
+from src.tools.volatility import create_volatility_tool
 
 
-def process_question(state: AgentState) -> AgentState:
-    question = state["question"]
+def build_graph(
+    llm,
+    backend="event_node",
+    snapshot_path=None,
+):
+    """
+    Build the shared LangGraph agent using one selected memory backend.
 
-    return {
-        "question": question,
-        "answer": f"Received question: {question}",
-    }
+    Supported backends:
+    - event_node
+    - actor_edge
+    """
 
+    if backend == "event_node":
+        if snapshot_path is None:
+            snapshot_path = "temporal_graph_memory.json"
 
-def build_graph():
-    graph = StateGraph(AgentState)
+        graph_interface = GraphMemoryInterface.from_event_node_snapshot(
+            snapshot_path
+        )
 
-    graph.add_node("process_question", process_question)
+    elif backend == "actor_edge":
+        if snapshot_path is None:
+            snapshot_path = "actor_edge_graph.pkl"
 
-    graph.add_edge(START, "process_question")
-    graph.add_edge("process_question", END)
+        graph_interface = GraphMemoryInterface.from_actor_edge_snapshot(
+            snapshot_path
+        )
 
-    return graph.compile()
+    else:
+        raise ValueError(
+            "backend must be 'event_node' or 'actor_edge'"
+        )
+
+    tools = [
+        create_event_retrieval_tool(graph_interface),
+        create_metrics_tool(graph_interface),
+        create_comparison_tool(graph_interface),
+        create_aggregation_tool(graph_interface),
+        create_volatility_tool(graph_interface),
+    ]
+
+    llm_with_tools = llm.bind_tools(tools)
+
+    def agent_node(state: AgentState):
+        messages = state["messages"]
+
+        response = llm_with_tools.invoke([
+            SystemMessage(
+                content=(
+                    "You are a geopolitical temporal reasoning agent using GDELT event data. "
+                    "Always ground answers in the available tools rather than relying on general knowledge. "
+                    "Use ISO country codes such as USA, CHN, and CAN. "
+                    "Use get_events when the question asks about specific events or actions. "
+                    "Use get_metrics for aggregate statistics over one time period. "
+                    "Use compare_periods when comparing two specific time periods or determining whether "
+                    "a relationship improved or worsened between those periods. "
+                    "Use aggregate_by_period when a question asks for monthly, quarterly, or yearly "
+                    "metrics or trends across multiple periods. "
+                    "Use analyze_volatility when the question specifically asks which period was most "
+                    "or least volatile, when volatility was highest or lowest, or how volatility changed over time. "
+                    "Goldstein variance is the project's relationship-volatility measure. "
+                    "Clearly distinguish quantitative GDELT signals from real-world diplomatic ground truth."
+                )
+            ),
+            *messages,
+        ])
+
+        return {"messages": [response]}
+
+    workflow = StateGraph(AgentState)
+
+    workflow.add_node("agent", agent_node)
+    workflow.add_node("tools", ToolNode(tools))
+
+    workflow.add_edge(START, "agent")
+
+    workflow.add_conditional_edges(
+        "agent",
+        tools_condition,
+    )
+
+    workflow.add_edge("tools", "agent")
+
+    return workflow.compile()
