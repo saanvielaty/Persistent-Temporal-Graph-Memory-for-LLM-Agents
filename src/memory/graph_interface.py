@@ -1,16 +1,21 @@
 from typing import Any, Optional
 
+from src.memory.event_node_memory import EventNodeTemporalGraphMemory
+
 
 class GraphMemoryInterface:
     """
-    Adapter between the LangGraph agent tools and the temporal graph memory.
-
-    The backend is expected to provide the same query methods implemented
-    in GraphMem.ipynb, such as get_events_in_window().
+    Shared adapter between the LangGraph agent/tools and
+    the underlying memory backend.
     """
 
     def __init__(self, graph_memory: Any):
         self.graph_memory = graph_memory
+
+    @classmethod
+    def from_event_node_snapshot(cls, path: str):
+        memory = EventNodeTemporalGraphMemory.load(path)
+        return cls(memory)
 
     def get_events(
         self,
@@ -20,11 +25,27 @@ class GraphMemoryInterface:
         end_date: str,
         quad_class: Optional[str] = None,
     ):
-        return self.graph_memory.get_events_in_window(
+        return self.graph_memory.retrieve_events(
             actor1=actor1,
             actor2=actor2,
             start_date=start_date,
             end_date=end_date,
             quad_class=quad_class,
-            bidirectional=True,
         )
+
+    def get_metrics(
+        self,
+        actor1: str,
+        actor2: str,
+        start_date: str,
+        end_date: str,
+    ):
+        return self.graph_memory.retrieve_metrics(
+            actor1=actor1,
+            actor2=actor2,
+            start_date=start_date,
+            end_date=end_date,
+        )
+
+    def get_event_details(self, event_id: int):
+        return self.graph_memory.event_details(event_id)
