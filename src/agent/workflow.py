@@ -73,6 +73,15 @@ def build_graph(
                     "Use analyze_volatility when the question specifically asks which period was most "
                     "or least volatile, when volatility was highest or lowest, or how volatility changed over time. "
                     "Goldstein variance is the project's relationship-volatility measure. "
+
+                    "Answer strictly from information returned by the tools. "
+                    "Do not add outside historical, political, diplomatic, or real-world context, "
+                    "even if you know it from general knowledge. "
+                    "Do not speculate about why an event was coded a certain way. "
+                    "If multiple matching events are returned, report each distinct matching event "
+                    "needed to answer the question. "
+                    "If the tools do not provide enough information, explicitly say that the available "
+                    "tool results are insufficient rather than filling in missing information. "
                     "Clearly distinguish quantitative GDELT signals from real-world diplomatic ground truth."
                 )
             ),
