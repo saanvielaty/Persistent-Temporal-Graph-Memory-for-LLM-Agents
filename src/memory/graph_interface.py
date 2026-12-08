@@ -39,6 +39,9 @@ class GraphMemoryInterface:
         start_date: str,
         end_date: str,
         quad_class: Optional[str] = None,
+        bidirectional: bool = True,
+        limit: int = 100,
+        offset: int = 0,
     ):
         return self.graph_memory.retrieve_events(
             actor1=actor1,
@@ -46,6 +49,9 @@ class GraphMemoryInterface:
             start_date=start_date,
             end_date=end_date,
             quad_class=quad_class,
+            bidirectional=bidirectional,
+            limit=limit,
+            offset=offset,
         )
 
     def get_metrics(
