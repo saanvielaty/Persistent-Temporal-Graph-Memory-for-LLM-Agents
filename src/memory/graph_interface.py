@@ -23,6 +23,15 @@ class GraphMemoryInterface:
         memory = ActorEdgeAdapter.load(path)
         return cls(memory)
 
+    @classmethod
+    def from_vector_snapshot(cls, path: str, retrieval_k=200):
+        # Imported lazily so faiss/sentence-transformers are only needed
+        # when the vector backend is actually used.
+        from src.memory.vector_adapter import VectorMemoryAdapter
+
+        memory = VectorMemoryAdapter.load(path, retrieval_k=retrieval_k)
+        return cls(memory)
+
     def get_events(
         self,
         actor1: str,
