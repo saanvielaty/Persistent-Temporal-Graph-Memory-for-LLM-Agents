@@ -5,4 +5,5 @@ gdelt_embedding_ready.csv
 temporal_graph_memory.json
 .env
 actor_edge_graph.pkl
+vector_memory/
 benchmark_results/

@@ -15,6 +15,7 @@ def build_graph(
     llm,
     backend="event_node",
     snapshot_path=None,
+    retrieval_k=200,
 ):
     """
     Build the shared LangGraph agent using one selected memory backend.
@@ -22,6 +23,8 @@ def build_graph(
     Supported backends:
     - event_node
     - actor_edge
+    - vector  (FAISS vector baseline; retrieval_k = candidates fetched
+               per query, None = rank every event)
     """
 
     if backend == "event_node":
@@ -40,9 +43,18 @@ def build_graph(
             snapshot_path
         )
 
+    elif backend == "vector":
+        if snapshot_path is None:
+            snapshot_path = "vector_memory"
+
+        graph_interface = GraphMemoryInterface.from_vector_snapshot(
+            snapshot_path,
+            retrieval_k=retrieval_k,
+        )
+
     else:
         raise ValueError(
-            "backend must be 'event_node' or 'actor_edge'"
+            "backend must be 'event_node', 'actor_edge', or 'vector'"
         )
 
     tools = [

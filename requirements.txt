@@ -38,3 +38,9 @@ uuid_utils==0.18.0
 websockets==16.1.1
 xxhash==4.0.2
 zstandard==0.25.0
+sentence-transformers
+faiss-cpu
+numpy
+pandas
+networkx
+langchain-google-genai

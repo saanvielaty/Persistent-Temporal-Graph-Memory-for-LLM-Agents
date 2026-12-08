@@ -1,3 +1,4 @@
+import argparse
 import os
 from dotenv import load_dotenv
 
@@ -14,10 +15,32 @@ llm = ChatGoogleGenerativeAI(
     google_api_key=os.getenv("GEMINI_API_KEY"),
 )
 
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--backend",
+    choices=["event_node", "actor_edge", "vector"],
+    default="actor_edge",
+)
+parser.add_argument(
+    "--retrieval-k",
+    default="200",
+    help="Vector backend only: candidates fetched per query, or 'all'.",
+)
+args = parser.parse_args()
+
+SNAPSHOTS = {
+    "event_node": "temporal_graph_memory.json",
+    "actor_edge": "actor_edge_graph.pkl",
+    "vector": "vector_memory",
+}
+
+retrieval_k = None if args.retrieval_k == "all" else int(args.retrieval_k)
+
 agent = build_graph(
     llm,
-    backend="actor_edge",
-    snapshot_path="actor_edge_graph.pkl",
+    backend=args.backend,
+    snapshot_path=SNAPSHOTS[args.backend],
+    retrieval_k=retrieval_k,
 )
 
 question = (
@@ -48,7 +71,14 @@ for message in result["messages"]:
                 print("Arguments:", call["args"])
         else:
             print("\nFINAL ANSWER:")
-            print(message.content)
+            content = message.content
+            if isinstance(content, list):
+                content = "".join(
+                    part.get("text", "")
+                    for part in content
+                    if isinstance(part, dict)
+                )
+            print(content)
 
     elif message.type == "tool":
         print("\nTOOL RESULT:")
