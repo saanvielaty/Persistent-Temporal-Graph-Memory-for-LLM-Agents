@@ -94,6 +94,12 @@ def build_graph(
                     "needed to answer the question. "
                     "If the tools do not provide enough information, explicitly say that the available "
                     "tool results are insufficient rather than filling in missing information. "
+                     "If the tools do not provide enough information, explicitly say that the available "
+                    "tool results are insufficient rather than filling in missing information. "
+                    "If the tools report that a country pair or date range is outside the supported scope "
+                    "(USA-CAN and USA-CHN, 2022–2024), say plainly that the dataset does not cover it. "
+                    "get_events returns at most 100 events per call; for 'highest', 'first', 'last' or "
+                    "'list all' questions, narrow the date window or follow next_offset to paginate. "
                     "Clearly distinguish quantitative GDELT signals from real-world diplomatic ground truth."
                 )
             ),
@@ -105,7 +111,7 @@ def build_graph(
     workflow = StateGraph(AgentState)
 
     workflow.add_node("agent", agent_node)
-    workflow.add_node("tools", ToolNode(tools))
+    workflow.add_node("tools", ToolNode(tools, handle_tool_errors=True))
 
     workflow.add_edge(START, "agent")
 

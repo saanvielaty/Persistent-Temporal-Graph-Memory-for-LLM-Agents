@@ -1,0 +1,9 @@
+measure,event_node,actor_edge
+Build time (ms),1234.4221000093967,3361.1251001711935
+"Saved size, as built (KB)",1304.7783203125,967.216796875
+"Load time, as built (ms)",23.88305007480085,9.927000035531819
+"Graph size, shared fields only (KB)",1025.8916015625,936.03125
+"get_events first page, mean of medians (ms)",12.206650018924847,16.596891635951277
+"get_events all pages, mean of medians (ms)",95.25881249768038,116.59155834543829
+"get_metrics, mean of medians (ms)",14.237585000228137,15.16480998834595
+"Characters, all matches, shared fields",286172.9166666667,281772.8333333333
