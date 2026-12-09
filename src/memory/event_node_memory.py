@@ -228,16 +228,23 @@ class EventNodeTemporalGraphMemory:
             raise ValueError("start_date is after end_date")
         if frozenset((a, b)) not in {frozenset(("USA", "CAN")), frozenset(("USA", "CHN"))}:
             raise ValueError("Supported dyads: USA-CAN and USA-CHN, either direction.")
-        if start < "2022-01-01" or end > "2024-12-31":
-            raise ValueError("Requested dates are outside the study period (2022–2024).")
+        if end < "2022-01-01" or start > "2024-12-31":
+            raise ValueError(
+                "Requested dates are entirely outside the study period (2022-01-01 to 2024-12-31). "
+                "The dataset does not cover this period."
+            )
+    
+        start = max(start, "2022-01-01")
+        end = min(end, "2024-12-31")
         return a, b, start, end
 
     def retrieve_events(self, actor1, actor2, start_date, end_date,
                         bidirectional=True, quad_class=None, limit=20, offset=0):
         """Return bounded JSON-compatible observations in chronological order."""
         a, b, start, end = self._check_scope(actor1, actor2, start_date, end_date)
-        if type(limit) is not int or not 1 <= limit <= 100:
-            raise ValueError("limit must be an integer between 1 and 100")
+        if type(limit) is not int or limit < 1:
+            raise ValueError("limit must be a positive integer (values above 100 are capped at 100)")
+        limit = min(limit, 100)
         if type(offset) is not int or offset < 0:
             raise ValueError("offset must be a nonnegative integer")
         if type(bidirectional) is not bool:
@@ -248,11 +255,13 @@ class EventNodeTemporalGraphMemory:
             raise ValueError("quad_class must be a code 1–4 or a QuadClass label")
         events = self.get_events_in_window(a, b, start, end, bidirectional, quad_class)
         records = json.loads(events.iloc[offset:offset+limit].to_json(orient="records", double_precision=15))
+        next_offset = offset + len(records) if offset + len(records) < len(events) else None
         return {"actor1": a, "actor2": b, "start_date": start, "end_date": end,
                 "bidirectional": bidirectional, "quad_class": quad_class,
                 "total_events": len(events), "returned_events": len(records),
                 "offset": offset, "limit": limit,
-                "next_offset": offset + len(records) if offset + len(records) < len(events) else None,
+                "next_offset": next_offset,
+                "has_more": next_offset is not None,   # CHANGED: explicit flag
                 "events": records, "is_synthetic_demo": self.metadata.get("is_synthetic_demo"),
                 "note": "GDELT coded observations in the selected subset; zero results do not establish absence of real-world events."}
 
