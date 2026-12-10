@@ -16,6 +16,7 @@ def build_graph(
     backend="event_node",
     snapshot_path=None,
     retrieval_k=200,
+    graph_interface=None,
 ):
     """
     Build the shared LangGraph agent using one selected memory backend.
@@ -27,7 +28,10 @@ def build_graph(
                per query, None = rank every event)
     """
 
-    if backend == "event_node":
+    if graph_interface is not None:
+        # Demo may supply an already loaded, instrumented interface.
+        pass
+    elif backend == "event_node":
         if snapshot_path is None:
             snapshot_path = "temporal_graph_memory.json"
 
